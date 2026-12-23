@@ -1,0 +1,6 @@
+# Lindungi file yang tidak boleh diakses langsung dari browser
+<FilesMatch "^(config\.php|database\.sql|PANDUAN\.txt)$">
+  Require all denied
+</FilesMatch>
+Options -Indexes
+DirectoryIndex index.php

@@ -1,0 +1,84 @@
+SISTEM UANG KAS PSHT RAYON KEMUNING (PHP + MySQL)
+=================================================
+
+ISI FOLDER
+  index.php      tampilan aplikasi (anggota & admin)
+  api.php        penghubung ke database
+  config.php     pengaturan koneksi database  <-- satu-satunya file yang perlu diubah
+  database.sql   struktur tabel + data awal (import sekali)
+  manifest.json, sw.js, assets/   untuk logo, gambar QRIS & pasang di layar HP
+  uploads/       tempat foto bukti bayar & QRIS baru (harus bisa ditulis server)
+  .htaccess      melindungi config.php dan database.sql
+
+
+A. COBA DI LAPTOP (XAMPP)
+-------------------------
+1. Buka XAMPP Control Panel, klik Start pada Apache dan MySQL.
+2. Salin folder "kas-psht" ke  C:\xampp\htdocs\
+3. Buka http://localhost/phpmyadmin
+   - klik "Baru" / "New", isi nama database:  kas_psht  -> Buat
+   - pilih database kas_psht -> tab "Import" -> pilih database.sql -> Kirim
+4. Buka http://localhost/kas-psht
+5. Klik "Masuk Admin" -> buat akun admin pertama (username + kata sandi
+   minimal 8 karakter). Halaman ini hanya muncul sekali.
+
+config.php sudah cocok untuk XAMPP bawaan (user root, password kosong).
+
+
+B. ONLINE DI HOSTING (cPanel, misalnya InfinityFree / Niagahoster / dll)
+-----------------------------------------------------------------------
+1. Di panel hosting buka "MySQL Databases": buat database + user, catat
+   nama database, username, password, dan host-nya.
+2. Buka phpMyAdmin hosting -> pilih database tadi -> Import -> database.sql
+3. Edit config.php, isi DB_HOST, DB_NAME, DB_USER, DB_PASS sesuai langkah 1.
+4. Upload SEMUA isi folder ke "public_html" (atau "htdocs") lewat File Manager.
+5. Buka alamat website Anda -> Masuk Admin -> buat akun admin pertama.
+   Lakukan segera setelah upload, karena form ini terbuka sampai admin
+   pertama dibuat.
+
+
+CARA PAKAI
+----------
+- Anggota cukup membuka alamat website, tanpa login:
+  Beranda (saldo & grafik), Riwayat Kas, Status Iuran.
+- Admin: Masuk Admin -> Dashboard, Transaksi, Iuran, Anggota, Laporan, Pengaturan.
+- Catat iuran di menu Iuran (klik kotak bulan). Otomatis masuk ke transaksi.
+  Klik kotak hijau untuk membatalkan.
+- Anggota yang sudah punya riwayat iuran tidak bisa dihapus -> ubah ke Nonaktif.
+- Nomor HP anggota hanya terlihat oleh admin.
+- Ganti kata sandi admin di menu Pengaturan -> Akun Admin.
+- Laporan bisa dicetak / disimpan PDF dan diekspor CSV (untuk Excel).
+- Pasang di HP: buka website di Chrome -> menu (titik tiga) -> "Tambahkan ke
+  layar utama". Fitur ini butuh HTTPS (hosting) atau localhost.
+
+
+BAYAR IURAN VIA QRIS
+--------------------
+Alur anggota (tanpa login):
+  1. Buka website -> tombol "Bayar Iuran" (atau klik kotak bulan yang belum lunas).
+  2. Pilih nama & bulan -> total muncul otomatis (jumlah bulan x iuran per bulan).
+  3. Scan QRIS, bayar sesuai total. Di HP yang sama: "Unduh QRIS" lalu scan dari galeri.
+  4. Unggah foto/screenshot bukti bayar -> Kirim. Kotak bulan jadi KUNING (menunggu).
+Alur bendahara:
+  - Menu Iuran (ada angka kuning di menu) -> bagian "Konfirmasi Pembayaran QRIS".
+  - Klik foto bukti untuk memperbesar, cocokkan dengan mutasi QRIS di aplikasi Anda.
+  - TERIMA -> iuran otomatis lunas + masuk transaksi kas (keterangan "... (QRIS)").
+    TOLAK  -> bulan kembali "belum bayar"; isi alasan bila perlu.
+  - PENTING: jangan klik Terima sebelum uangnya benar-benar masuk.
+Pengaturan -> Pembayaran QRIS: nyalakan/matikan tombol Bayar Iuran, ganti gambar QRIS,
+  dan ubah petunjuk untuk anggota. QRIS statis: anggota mengetik nominal sendiri.
+Keamanan: foto bukti hanya bisa dibuka admin (folder uploads/bukti diblokir lewat
+  .htaccess, nama file acak). Batas kirim 5x per 10 menit per perangkat.
+Sudah pernah import database versi lama? Import ulang database.sql -> data lama aman.
+
+
+MASALAH UMUM
+------------
+"Tidak dapat terhubung ke database"  -> cek isi config.php & MySQL menyala
+"Tabel belum ada"                     -> import database.sql dulu
+"Server mengirim respons tidak valid" -> ada error PHP; cek versi PHP min. 7.4
+"Gagal menyimpan foto"                -> folder uploads/ (dan isinya) harus bisa ditulis;
+                                         di File Manager hosting set izin 755
+Lupa kata sandi admin                 -> phpMyAdmin: kosongkan tabel "admin"
+                                         (Operasi -> Kosongkan / TRUNCATE), lalu
+                                         buka website dan buat akun admin baru.
